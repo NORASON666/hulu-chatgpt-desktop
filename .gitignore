@@ -1,0 +1,8 @@
+__pycache__/
+.DS_Store
+*.log
+last.txt
+art/
+demo/start
+demo/end
+demo/pk/

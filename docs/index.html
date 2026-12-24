@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>別再複製貼上了｜ChatGPT 桌面版 × 學校行政</title><style>
+:root{
+  --ink:#141a2e; --muted:#5b6478; --line:#e4e8f2; --bg:#f7f8fc;
+  --blue:#2f5bff; --violet:#7b3cff; --orange:#ff7a1a; --teal:#12b3a6; --rose:#ff3d6e;
+  --grad:linear-gradient(100deg,var(--blue),var(--violet) 55%,var(--orange));
+  --shadow:0 30px 60px -25px rgba(40,60,140,.28),0 8px 20px -8px rgba(40,60,140,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#dfe4f2;overflow:hidden;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;z-index:1;background:transparent;overflow:hidden;opacity:0;pointer-events:none;
+  transition:opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1);transform:translateX(60px) scale(.985)}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.slide.prev{transform:translateX(-60px) scale(.985)}
+/* 背景點綴 */
+.slide::before{content:"";position:absolute;width:1400px;height:1400px;right:-520px;top:-620px;border-radius:50%;
+  background:radial-gradient(circle,rgba(123,60,255,.14),rgba(47,91,255,.06) 45%,transparent 70%)}
+.slide::after{content:"";position:absolute;width:1100px;height:1100px;left:-480px;bottom:-640px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,122,26,.13),transparent 65%)}
+.grid-bg{position:absolute;inset:0;background-image:radial-gradient(rgba(47,91,255,.16) 1.6px,transparent 1.6px);
+  background-size:44px 44px;mask-image:linear-gradient(120deg,transparent 30%,#000 75%);-webkit-mask-image:linear-gradient(120deg,transparent 30%,#000 75%)}
+.pad{position:absolute;inset:0;padding:96px 120px 110px;z-index:2;display:flex;flex-direction:column}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-flex;align-items:center;gap:12px;font-size:28px;font-weight:700;letter-spacing:.12em;color:var(--violet);
+  padding:10px 26px;border-radius:999px;background:#fff;box-shadow:var(--shadow);align-self:flex-start}
+.tag i{width:12px;height:12px;border-radius:50%;background:var(--grad)}
+h1.huge{font-size:150px;line-height:1.08;font-weight:900;letter-spacing:-.01em}
+h2.title{font-size:84px;font-weight:900;line-height:1.15;margin:26px 0 0}
+h2.title small{display:block;font-size:34px;font-weight:700;color:var(--muted);margin-top:14px;letter-spacing:.06em}
+.foot{position:absolute;left:120px;right:120px;bottom:42px;z-index:3;display:flex;justify-content:space-between;
+  font-size:22px;color:#8a93a8;letter-spacing:.08em}
+.foot b{color:var(--ink)}
+/* 卡片 */
+.cards{display:grid;gap:34px;margin-top:auto}
+.card{flex-shrink:0;background:#fff;border-radius:34px;padding:44px 48px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card h3{font-size:30px;letter-spacing:.14em;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.card p,.card li{font-size:38px;line-height:1.55;font-weight:500}
+.card ul{list-style:none}
+.card li{padding-left:44px;position:relative;margin:8px 0}
+.card li::before{content:"";position:absolute;left:4px;top:.58em;width:20px;height:20px;border-radius:6px;background:var(--grad)}
+.now h3{color:var(--rose)}
+.now{border-top:10px solid var(--rose)}
+.want h3{color:var(--blue)}
+.want{border-top:10px solid var(--blue);background:linear-gradient(160deg,#fff 60%,#eef2ff)}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:26px}
+.now .ico{background:var(--rose)} .want .ico{background:var(--blue)}
+/* 大數字 */
+.bignum{font-size:520px;font-weight:900;line-height:.8;letter-spacing:-.04em}
+/* 議題格 */
+.issues{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:auto}
+.issue{background:#fff;border-radius:30px;padding:36px 34px 40px;box-shadow:var(--shadow);min-height:270px;display:flex;flex-direction:column}
+.issue .n{font-size:84px;font-weight:900;line-height:1}
+.issue .k{font-size:24px;letter-spacing:.2em;font-weight:800;margin:14px 0 8px}
+.issue .t{font-size:46px;font-weight:900;line-height:1.2;margin-top:auto}
+.issue.a .k{color:var(--rose)} .issue.b .k{color:var(--blue)}
+.issue.a .n{color:var(--rose)} .issue.b .n{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 流程 */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:40px}
+.step{flex:1;background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:34px 26px;text-align:center;position:relative}
+.step .s{font-size:50px;font-weight:900}
+.step .d{font-size:28px;color:var(--muted);margin-top:12px;font-weight:600}
+.arrow{width:70px;display:grid;place-items:center;font-size:54px;font-weight:900;color:var(--violet)}
+.step .no{font-size:22px;font-weight:800;letter-spacing:.15em;color:var(--violet)}
+/* 生態圈 */
+.eco{position:relative;width:640px;height:640px}
+.eco .ring{position:absolute;border-radius:50%;display:flex;justify-content:center;font-weight:900}
+.eco .ring span{margin-top:26px;font-size:32px;letter-spacing:.08em}
+/* 宣言 */
+.statement{justify-content:center}
+.statement .q{font-size:132px;font-weight:900;line-height:1.18}
+.statement .sub{font-size:42px;color:var(--muted);margin-top:44px;font-weight:600;line-height:1.5}
+.pill{display:inline-block;padding:14px 34px;border-radius:999px;background:#fff;box-shadow:var(--shadow);font-size:36px;font-weight:800;margin:10px 14px 10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px}
+.chip{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:26px 34px;font-size:40px;font-weight:800;display:flex;align-items:center;gap:16px}
+.chip b{width:18px;height:18px;border-radius:50%;background:var(--grad)}
+.row{display:flex;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:30px;flex:1}
+.callout{flex-shrink:0;font-size:44px;font-weight:900;line-height:1.35;padding:34px 44px;border-radius:30px;background:#fff;box-shadow:var(--shadow);border-left:14px solid var(--violet)}
+
+/* 全幅大圖頁 */
+.hero::before,.hero::after{display:none}
+.hero .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;transform:scale(1.08)}
+.hero.on .bgimg{animation:kb 14s ease-out forwards}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
+.hero .veil{position:absolute;inset:0;z-index:1}
+.hero.tl .veil{background:linear-gradient(90deg,rgba(247,248,252,.97) 0%,rgba(247,248,252,.92) 34%,rgba(247,248,252,.55) 50%,rgba(247,248,252,0) 64%)}
+.hero.tr .veil{background:linear-gradient(270deg,rgba(247,248,252,.97) 0%,rgba(247,248,252,.92) 34%,rgba(247,248,252,.55) 50%,rgba(247,248,252,0) 64%)}
+.hero .pad{justify-content:center}
+.hero.tr .pad{align-items:flex-end;text-align:right}
+.hero.tr .pad .tag{align-self:flex-end}
+.hero .box{max-width:900px}
+.hero .hnum{font-size:230px;font-weight:900;line-height:.9;letter-spacing:-.03em}
+.hero .htitle{font-size:124px;font-weight:900;line-height:1.1;margin-top:10px}
+.hero .hline{font-size:50px;font-weight:800;line-height:1.45;margin-top:40px;color:#2a3150}
+.hero .hline em{font-style:normal;color:var(--rose)}
+.hero .foot{z-index:3}
+.hero.tr .foot span:first-child{visibility:hidden}
+#bar{position:fixed;left:0;bottom:0;height:6px;background:var(--grad);z-index:9;transition:width .4s}
+#hint{position:fixed;right:18px;bottom:14px;font-size:13px;color:#7c86a0;z-index:9;font-family:system-ui}
+.anim>*{opacity:0;transform:translateY(30px);transition:all .7s cubic-bezier(.2,.7,.2,1)}
+.on .anim>*{opacity:1;transform:none}
+.on .anim>*:nth-child(2){transition-delay:.12s}.on .anim>*:nth-child(3){transition-delay:.24s}
+.on .anim>*:nth-child(4){transition-delay:.36s}.on .anim>*:nth-child(5){transition-delay:.48s}
+.on .anim>*:nth-child(6){transition-delay:.6s}.on .anim>*:nth-child(7){transition-delay:.72s}
+.on .anim>*:nth-child(8){transition-delay:.84s}.on .anim>*:nth-child(9){transition-delay:.96s}
+@media print{#net,#fx{display:none}html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important}
+  .slide{position:relative;opacity:1;transform:none;page-break-after:always;width:1920px;height:1080px}#bar,#hint{display:none}}
+.title{font-size:76px;line-height:1.15}
+.lead{font-size:38px;font-weight:600;color:var(--muted);margin-top:18px;line-height:1.5}
+.shot{border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);background:#fff;display:block;max-width:100%}
+.cap{font-size:24px;color:var(--muted);font-weight:600;margin-top:12px}
+.src{position:absolute;left:120px;bottom:48px;font-size:21px;color:#7c86a0;z-index:3;font-weight:500}
+.src a{color:inherit}
+.mid{margin-top:auto;margin-bottom:auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:36px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.g3 .card,.g2 .card{padding:36px 38px}
+.card h3{letter-spacing:.02em;font-size:38px;font-weight:900}
+.card p,.card li{font-size:32px}
+.card .big{font-size:88px;font-weight:900;line-height:1}
+.no{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:20px;background:var(--grad);color:#fff;font-size:34px;font-weight:900;flex:none}
+.prompt{position:relative;background:#fff;border-radius:30px;box-shadow:var(--shadow);padding:44px 52px 40px;font-size:33px;line-height:1.6;font-weight:500;white-space:pre-wrap;border-left:14px solid var(--blue);user-select:text;cursor:text}
+.prompt.s{font-size:28px;line-height:1.55;padding:34px 42px}
+.prompt mark{background:#fff0e4;color:#b34700;border-radius:8px;padding:0 8px}
+.copy{position:absolute;right:22px;top:-26px;border:0;border-radius:999px;background:var(--grad);color:#fff;font:800 25px "Noto Sans TC","PingFang TC",sans-serif;padding:13px 30px;cursor:pointer;box-shadow:var(--shadow)}
+.cmd{font-family:Consolas,Menlo,monospace;font-size:28px;background:#eef2ff;border-radius:16px;padding:18px 26px;color:#1d2f8f;font-weight:600;word-break:break-all;user-select:text}
+table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:30px;overflow:hidden;box-shadow:var(--shadow)}
+.t th{font-size:32px;font-weight:900;text-align:left;padding:24px 34px;background:#eef2ff;color:var(--blue)}
+.t td{font-size:32px;font-weight:600;padding:22px 34px;border-top:1px solid var(--line);line-height:1.4}
+.t td:first-child{color:var(--muted);font-weight:700}
+.yes{color:#0a8d80;font-weight:900}.nope{color:var(--rose);font-weight:900}
+.dl{display:inline-block;background:var(--grad);color:#fff;text-decoration:none;font-size:34px;font-weight:900;border-radius:999px;padding:22px 46px;box-shadow:var(--shadow)}
+.dl.o{background:#fff;color:var(--blue)}
+.win{background:#fff;border-radius:24px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line);font-size:26px;font-weight:600}
+.win .bar{height:50px;background:#f0f2f9;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:20px;color:var(--muted)}
+.win .in{display:flex}.win .side{width:270px;background:#f7f8fc;padding:26px 22px;border-right:1px solid var(--line);line-height:2.1;font-size:25px}
+.win .main{flex:1;padding:30px}.hot{outline:5px solid var(--orange);border-radius:12px;padding:2px 10px;outline-offset:2px}
+.tree{font-size:32px;line-height:1.85;font-weight:700}
+.phone{width:330px;border-radius:44px;border:12px solid #1d2438;overflow:hidden;box-shadow:var(--shadow);background:#fff}.phone img{width:100%;display:block}
+.sec{font-size:30px;font-weight:800;color:var(--violet);letter-spacing:.1em}
+#notes{position:fixed;left:3vw;right:3vw;bottom:3vh;background:#fffffff5;border-radius:20px;box-shadow:0 20px 60px #0003;padding:22px 28px;font-size:20px;line-height:1.7;z-index:20;display:none;white-space:pre-wrap;color:#141a2e}
+#notes.on{display:block}
+.hero .hline{font-size:44px}
+.pad{padding-top:78px}
+.row.mid .col,.g2.mid .col,.row .col{gap:22px}
+.row .col .card,.g2 .col .card{padding:26px 36px}
+.col .card h3{margin-bottom:10px;font-size:35px}.col .card p,.col .card li{font-size:30px;line-height:1.45}
+.step .no{color:#fff;font-size:34px;letter-spacing:0}
+.card a{color:var(--blue)}
+.prompt.s{font-size:27px;line-height:1.5}
+</style></head><body><div id="stage"><section class="slide hero tl" data-note="開場先問：上一次用 ChatGPT，複製貼上了幾次？"><div class="bgimg" style="background-image:url(assets/img/cover.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="tag"><i></i>葫蘆國小　兩位主任專場</div><div class="htitle" style="font-size:138px;margin-top:36px">別再<br><span class="g">複製貼上了</span></div><div class="hline">ChatGPT 桌面版 × 學校行政</div><div style="margin-top:36px"><span class="pill">寫計畫</span><span class="pill">做行政</span><span class="pill">架網站</span></div></div></div><div class="foot"><span></span><span><b>1</b> / 41</span></div></section><section class="slide hero tr" data-note="讓兩位主任各講一件最近最花時間的行政工作，等一下就拿來做。"><div class="bgimg" style="background-image:url(assets/img/mountain.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="htitle" style="font-size:88px">辦一場校慶<br>你要<span class="g">打開幾個檔案？</span></div><div class="hline">去年的計畫、會議紀錄、<br>群組訊息、經費概算……<br><em>最累的是在檔案之間搬來搬去</em></div></div></div><div class="foot"><span></span><span><b>2</b> / 41</span></div></section><section class="slide " data-note="這段話逐字就是實際跑的內容。校名、資料都是虛構的「範例國小」。"><div class="pad"><div class="tag"><i></i>示範</div><h2 class="title">4 個檔案，<span class='g'>只交代了這段話</span></h2><div class="mid"><div class="prompt s"><button class="copy">複製</button>請把這個資料夾讀完，幫我做今年（115學年度）的校慶。
+
+1. 以「01_去年實施計畫」的格式和口氣，寫今年的實施計畫，存成 Word。
+2. 做一份 Excel：工作分配＋倒數時程（從現在排到活動當天，以 115年12月24日為今天）。
+3. 寫一張 A4 一頁的家長通知單，存成 Word。
+4. 做一個家長用手機看的活動網站，單一檔案 index.html。
+
+規則：
+- 原始檔不要改，成果全部放進新資料夾「成果」。
+- 資料互相矛盾、算錯、或沒寫清楚的，不要自己決定：在文件裡標「待確認」，並另外列一份「待確認清單.md」，寫明出處和兩邊的說法。
+- Word 做完要轉成頁面圖自己看一遍，表格跑版就修好再交。
+- 不要連網，不要推送或發布任何東西。</div></div></div><div class="foot"><span></span><span><b>3</b> / 41</span></div></section><section class="slide " data-note="這是真的跑出來的檔案，不是示意圖。誠實說明：是用同一家的 Codex 命令列在 Mac 上跑的，不是在 Windows 桌面版上跑；時間會因方案、網路、模型不同。"><div class="pad"><div class="tag"><i></i>實際產出</div><h2 class="title"><span class='g'>不到 5 分鐘</span>，它交出 5 個檔案</h2><div class="mid anim" style="display:grid;grid-template-columns:1fr 1fr 1.35fr auto;gap:34px;align-items:start"><div><img class="shot" src="assets/shots/demo_plan.jpg"><div class="cap">Word 實施計畫</div></div><div><img class="shot" src="assets/shots/demo_notice.jpg"><div class="cap">Word 家長通知單</div></div><div><img class="shot" src="assets/shots/demo_xlsx.jpg"><div class="cap">Excel 分工與倒數時程<br>＋ 一份「待確認清單」</div></div><div><div class="phone"><img src="assets/shots/demo_site.jpg"></div><div class="cap">手機活動網站</div></div></div></div><div class="src">2026-12-24 實跑（Codex 命令列版，Mac）；資料全為虛構</div><div class="foot"><span></span><span><b>4</b> / 41</span></div></section><section class="slide " data-note="這幾個錯是我故意埋的。沒有交代那句話，它可能就自己選一個寫下去。"><div class="pad"><div class="tag"><i></i>它沒有悶著頭寫</div><h2 class="title">它還回頭問了我 <span class='g'>這些問題</span></h2><div class="g3 mid anim"><div class="card now"><h3>星期寫錯了</h3><p>會議紀錄寫 3 月 20 日「星期日」。</p><p style="margin-top:16px"><b>那天是星期六。</b></p></div><div class="card now"><h3>場地撞期了</h3><p>闖關和情緒加油站都要用活動中心。</p><p style="margin-top:16px"><b>當天 9:30–11:00 早就借出去了。</b></p></div><div class="card now"><h3>錢算錯了</h3><p>獎品 900 份 × 15 元，表上寫 12,500。</p><p style="margin-top:16px"><b>應該是 13,500。</b></p></div></div><div class="callout" style="margin-bottom:60px">關鍵是交代了一句：<span class="g">「資料互相矛盾的，不要自己決定」</span></div></div><div class="foot"><span></span><span><b>5</b> / 41</span></div></section><section class="slide hero tl" data-note="鑰匙的比喻要一路用到資安：給哪一間的鑰匙，由你決定。"><div class="bgimg" style="background-image:url(assets/img/window_vs_key.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="htitle" style="font-size:96px">網頁版是<br>投遞窗口<br>桌面版是<br><span class="g">辦公室鑰匙</span></div><div class="hline">一個等你把東西遞進去<br>一個自己走進去，把事情做完</div></div></div><div class="foot"><span></span><span><b>6</b> / 41</span></div></section><section class="slide " data-note="最後一列最重要：桌面版不是比較安全，是比較方便，所以權限要自己管。"><div class="pad"><div class="tag"><i></i>差在哪裡</div><h2 class="title">同一個 ChatGPT，<span class='g'>不同的工作方式</span></h2><table class="t mid"><tr><th>你要做的事</th><th>網頁版</th><th>桌面版</th></tr>
+<tr><td>讀 20 份檔案</td><td>一份一份上傳</td><td class="yes">指定資料夾，自己讀</td></tr>
+<tr><td>交成果</td><td>下載、改名、放回去</td><td class="yes">直接存進你的資料夾</td></tr>
+<tr><td>修改 Word</td><td>改的是上傳的那份副本</td><td class="yes">改電腦裡的檔案</td></tr>
+<tr><td>接其他系統</td><td>用網頁上的外掛程式</td><td class="yes">外掛程式，再加本機 MCP</td></tr>
+<tr><td>風險</td><td>你貼了什麼</td><td class="nope">你開放了哪個資料夾</td></tr></table></div><div class="src">依據：<a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex" target="_blank" rel="noopener">OpenAI 說明中心</a>、<a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener">MCP 文件</a></div><div class="foot"><span></span><span><b>7</b> / 41</span></div></section><section class="slide " data-note="教學組案例是 10 月研習前用去個資素材試跑的（39 筆對教學組自己登打的正解）。葫蘆的例子是 12/9 研習現場看到的。"><div class="pad"><div class="tag"><i></i>已經有學校這樣做</div><h2 class="title">不是未來，<span class='g'>這學期就在發生</span></h2><div class="g2 mid anim"><div class="card "><h3>某國小教學組：代課清單</h3><div class="big g" style="margin:14px 0 22px">39 筆</div><p>通訊訊息、差勤截圖、審查表混在一起，約 <b>11 分鐘</b>整理成代課清單，39 筆全中。</p><p style="margin-top:14px">另一次試跑還發現：有兩節課的代課老師，差勤和清單寫的<b>不是同一個人</b>。</p></div><div class="card "><h3>葫蘆自己的老師</h3><div class="big g" style="margin:14px 0 22px">12／9</div><p>英文老師做出<b>母音子音組合遊戲</b>。</p><p style="margin-top:14px">也有老師已經拿 AI 工具搭配 <b>GitHub</b> 上的 skill 在用。</p><p style="margin-top:14px">今天學的，校內就有人可以一起討論。</p></div></div></div><div class="foot"><span></span><span><b>8</b> / 41</span></div></section><section class="slide " data-note="學校電腦若鎖安裝權限，請先找資訊組長。Windows 11 最合適；Windows 10 要 1809 以上，官方只說盡力支援。"><div class="pad"><div class="tag"><i></i>第一段　裝起來</div><h2 class="title">到 Microsoft Store <span class='g'>認這一個</span></h2><div class="row" style="margin-top:36px;align-items:center"><img class="shot" src="assets/shots/store.jpg" style="width:960px"><div class="col anim"><div class="card "><h3>① 下載</h3><p><a href="https://chatgpt.com/features/desktop/" target="_blank" rel="noopener">chatgpt.com/features/desktop</a><br>或 Microsoft Store 搜尋 ChatGPT</p></div><div class="card "><h3>② 看清楚</h3><p>發行者是 <b>OpenAI</b>。<b>ChatGPT Classic</b> 是舊版，不要裝錯。</p></div><div class="card "><h3>③ 登入</h3><p>用你平常網頁版的同一個帳號。</p></div></div></div></div><div class="src">畫面：Microsoft Store 網頁版，2026-12-24</div><div class="foot"><span></span><span><b>9</b> / 41</span></div></section><section class="slide " data-note="價格是 12/24 查的臺灣定價頁。用量上限官方沒有公布確切數字。"><div class="pad"><div class="tag"><i></i>第一段　裝起來</div><h2 class="title">先看方案：<span class='g'>免費就能開始</span></h2><div class="g3 mid anim"><div class="card "><h3>免費版</h3><div class="big g">NT$0</div><p style="margin-top:22px">桌面版可以用，也能讀本機檔案，但<b>用量有限</b>。先拿來體驗。</p></div><div class="card "><h3>Go</h3><div class="big g">NT$270</div><p style="margin-top:22px">每月。桌面版同樣是<b>有限用量</b>。</p></div><div class="card "><h3>Plus</h3><div class="big g">NT$690</div><p style="margin-top:22px">每月。固定拿來做行政，建議從這裡開始。</p></div></div><div class="callout" style="margin-bottom:60px">先用免費版做完今天的練習，<span class="g">不夠用再升級</span></div></div><div class="src"><a href="https://chatgpt.com/pricing" target="_blank" rel="noopener">chatgpt.com/pricing</a>，2026-12-24 查詢；價格與內容以官網為準</div><div class="foot"><span></span><span><b>10</b> / 41</span></div></section><section class="slide " data-note="12/14 起付費版把 Chat 和 Work 合在一起，免費版可能還看得到切換鈕。畫面跟這張不同時，以當天看到的為準。"><div class="pad"><div class="tag"><i></i>第一段　裝起來</div><h2 class="title">打開之後，<span class='g'>先認識三個地方</span></h2><div class="row mid" style="flex:none;align-items:center"><div class="win" style="width:1080px"><div class="bar"><span>ChatGPT（示意圖）</span><span>— ▢ ✕</span></div><div class="in"><div class="side"><b class="hot">ChatGPT ▾</b><br>新對話<br><b class="hot">專案</b><br>　📁 校慶專案<br>外掛程式<br>近期對話</div><div class="main"><div style="height:250px;color:#7c86a0;display:grid;place-items:center">今天要做什麼？</div><div style="border:2px solid var(--line);border-radius:20px;padding:24px">把這個資料夾讀完，幫我……<div style="margin-top:34px;font-size:23px;color:var(--muted)">＋　📁 校慶專案　<b class="hot" style="color:var(--ink)">要求核准 ▾</b></div></div></div></div></div><div class="col anim"><div class="card "><h3>ChatGPT／Codex 切換</h3><p>做行政用 <b>ChatGPT</b>。若看到「Chat／Work」，選 <b>Work</b>。</p></div><div class="card "><h3>專案</h3><p>一個專案，接一個資料夾。</p></div><div class="card "><h3>權限</h3><p>它動手之前要不要先問你。</p></div></div></div></div><div class="src">介面會改版，位置以你看到的畫面為準</div><div class="foot"><span></span><span><b>11</b> / 41</span></div></section><section class="slide " data-note="兩件都現場一起做。關閉訓練不等於可以放個資，後面會再講。"><div class="pad"><div class="tag"><i></i>第一段　裝起來</div><h2 class="title">開工前，<span class='g'>先設定兩件事</span></h2><div class="g2 mid anim"><div class="card "><h3><span class="no">1</span>不要拿我的對話去訓練</h3><p style="margin:16px 0">網頁版登入 → 個人選單 → <b>設定</b><br>→ <b>資料控管</b>（Data controls）<br>→ 關閉「<b>為所有人改善模型</b>」<br>（Improve the model for everyone）</p><p style="color:var(--muted)">個人的免費、Plus、Pro 帳號，預設是開的。</p></div><div class="card "><h3><span class="no">2</span>動手之前先問我</h3><p style="margin:16px 0">輸入框下方的權限選單<br>→ 選「<b>要求核准</b>」</p><p>預設是「代我核准」，由另一個 AI 幫你把關。前兩週建議自己按。</p><p style="margin-top:16px"><b class="nope">不要選「完整存取權」</b>：它會能碰資料夾以外的地方。</p></div></div></div><div class="src"><a href="https://help.openai.com/en/articles/7730893-data-controls-faq" target="_blank" rel="noopener">資料控管說明</a>｜<a href="https://learn.chatgpt.com/zh-Hant/docs/permission-modes" target="_blank" rel="noopener">權限模式說明</a></div><div class="foot"><span></span><span><b>12</b> / 41</span></div></section><section class="slide hero tr" data-note=""><div class="bgimg" style="background-image:url(assets/img/folder.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="sec">第二段</div><div class="htitle" style="font-size:112px">一件事<br><span class="g">一個資料夾</span></div><div class="hline">資料夾就是你給它的辦公桌。<br>桌上有什麼，它就知道什麼。</div></div></div><div class="foot"><span></span><span><b>13</b> / 41</span></div></section><section class="slide " data-note="強調「複製」：第一週一律用副本練習。資料夾不要直接選桌面或整個 D 槽。"><div class="pad"><div class="tag"><i></i>第二段　交辦</div><h2 class="title">開一個專案，<span class='g'>接上資料夾</span></h2><div class="row mid" style="flex:none"><div class="col anim"><div class="card "><h3><span class="no">1</span>先在電腦建資料夾</h3><p>把這件事的檔案<b>複製</b>進去，原檔留在原處。</p></div><div class="card "><h3><span class="no">2</span>打開「專案」，建立專案</h3><p>名稱就用案名，例如「校慶專案」。</p></div><div class="card "><h3><span class="no">3</span>編輯專案 → 新增資料夾</h3><p>選剛才那個資料夾，之後都在這個專案裡交辦。</p></div></div><div class="card" style="flex:.85"><h3>建議長這樣</h3><div class="tree">📁 校慶專案<br>　├ 01_去年實施計畫.docx<br>　├ 02_籌備會議紀錄.txt<br>　├ 03_處室訊息.txt<br>　├ 04_經費概算.xlsx<br>　└ 📁 <span class="g">成果</span>（請它放這裡）</div></div></div></div><div class="src"><a href="https://learn.chatgpt.com/zh-Hant/docs/projects" target="_blank" rel="noopener">官方說明：專案</a></div><div class="foot"><span></span><span><b>14</b> / 41</span></div></section><section class="slide " data-note="第 4 句最重要，回扣前面的示範。"><div class="pad"><div class="tag"><i></i>第二段　交辦</div><h2 class="title">交辦的五句話，<span class='g'>像交代新同事</span></h2><div class="col mid anim" style="flex:none;gap:20px"><div class="card" style="padding:24px 38px;display:flex;align-items:center;gap:30px"><span class="no">1</span><p><b style="display:inline-block;width:330px">看什麼</b>「把這個資料夾讀完」</p></div><div class="card" style="padding:24px 38px;display:flex;align-items:center;gap:30px"><span class="no">2</span><p><b style="display:inline-block;width:330px">照什麼樣子</b>「照去年計畫的格式和口氣」</p></div><div class="card" style="padding:24px 38px;display:flex;align-items:center;gap:30px"><span class="no">3</span><p><b style="display:inline-block;width:330px">交什麼</b>「一份 Word、一份 Excel，放進成果資料夾」</p></div><div class="card" style="padding:24px 38px;display:flex;align-items:center;gap:30px"><span class="no">4</span><p><b style="display:inline-block;width:330px">不確定怎麼辦</b>「矛盾或沒寫的標待確認，不要自己決定」</p></div><div class="card" style="padding:24px 38px;display:flex;align-items:center;gap:30px"><span class="no">5</span><p><b style="display:inline-block;width:330px">做完自己檢查</b>「轉成頁面看一遍，跑版就修好再交」</p></div></div></div><div class="foot"><span></span><span><b>15</b> / 41</span></div></section><section class="slide " data-note="等它跑的時候，請主任看它左邊列出的步驟，它在讀哪個檔。Word 轉頁面那一步，Windows 要裝 LibreOffice（第三段），沒裝可能會跳過。"><div class="pad"><div class="tag"><i></i>動手做 1</div><h2 class="title">換你了：<span class='g'>把校慶做出來</span></h2><div class="row mid" style="flex:none;align-items:center"><div style="flex:1.5"><div class="prompt s"><button class="copy">複製</button>請把這個資料夾讀完，幫我做今年（115學年度）的校慶。
+
+1. 以「01_去年實施計畫」的格式和口氣，寫今年的實施計畫，存成 Word。
+2. 做一份 Excel：工作分配＋倒數時程（從現在排到活動當天，以 115年12月24日為今天）。
+3. 寫一張 A4 一頁的家長通知單，存成 Word。
+4. 做一個家長用手機看的活動網站，單一檔案 index.html。
+
+規則：
+- 原始檔不要改，成果全部放進新資料夾「成果」。
+- 資料互相矛盾、算錯、或沒寫清楚的，不要自己決定：在文件裡標「待確認」，並另外列一份「待確認清單.md」，寫明出處和兩邊的說法。
+- Word 做完要轉成頁面圖自己看一遍，表格跑版就修好再交。
+- 不要連網，不要推送或發布任何東西。</div></div><div class="col anim" style="align-items:flex-start"><a class="dl" href="assets/files/校慶專案_練習包.zip" download>⬇ 下載練習包</a><p class="lead">解壓縮 → 接上專案 → 貼上這段話</p><a class="dl o" href="assets/files/校慶專案_成果參考.zip" download>⬇ 我跑出來的成果</a><p class="lead">做完再打開來比較。</p></div></div></div><div class="foot"><span></span><span><b>16</b> / 41</span></div></section><section class="slide " data-note=""><div class="pad"><div class="tag"><i></i>第二段　交辦</div><h2 class="title">它寫得快，<span class='g'>簽名的還是你</span></h2><div class="g3 mid anim"><div class="card "><h3>對數字</h3><p>金額、人數、日期、星期，回原檔對一次。</p></div><div class="card "><h3>對依據</h3><p>法規、文號、計畫名稱，請它附出處。<b>查不到出處就刪掉。</b></p></div><div class="card "><h3>對人</h3><p>誰負責、誰答應了，AI 不會知道走廊上的對話。</p></div></div><div class="callout" style="margin-bottom:60px">AI 交的是<span class="g">草稿</span>。核章之前，主任是最後一關。</div></div><div class="foot"><span></span><span><b>17</b> / 41</span></div></section><section class="slide " data-note="先對照、後動筆。這個兩段式能避免寫完才發現漏掉一整項。適用校務計畫、課程計畫、各種申請計畫。"><div class="pad"><div class="tag"><i></i>學校計畫</div><h2 class="title">寫計畫：<span class='g'>先對照，再動筆</span></h2><div class="mid"><div class="prompt "><button class="copy">複製</button>資料夾裡有：去年核定的計畫、今年的來文與填報說明、各處室交來的資料。
+
+1. 先列一張對照表：今年的要求每一條，去年的計畫有沒有寫到，缺什麼。先給我看，等我回覆再往下。
+2. 我確認後，照去年的格式寫今年的計畫，存成 Word，放進「成果」。
+3. 今年新增的要求，內容只能用資料夾裡有的；沒有的標「待補：請○○處提供」。
+4. 引用法規或計畫名稱時，註明出自哪個檔案第幾頁。</div></div></div><div class="foot"><span></span><span><b>18</b> / 41</span></div></section><section class="slide " data-note="問主任自己的例子，當場改寫一個。照片有學生正面時，先確認能不能用。"><div class="pad"><div class="tag"><i></i>學校行政</div><h2 class="title">三個<span class='g'>每週都用得到</span>的交辦</h2><div class="g3 mid"><div><h3 style="font-size:38px;font-weight:900;margin-bottom:46px">會議紀錄 → 追蹤表</h3><div class="prompt s"><button class="copy">複製</button>讀這份會議紀錄，做成 Excel 追蹤表。
+
+欄位：決議、負責處室、期限、狀態、原文出處。
+
+沒寫負責人或期限的填「待確認」，不要猜。</div></div><div><h3 style="font-size:38px;font-weight:900;margin-bottom:46px">問卷 → 一頁摘要</h3><div class="prompt s"><button class="copy">複製</button>讀這份問卷結果 Excel。
+
+做一頁 Word：三個重點、一張圖、家長意見分類與則數。
+
+每個數字註明是哪一欄算的。先刪掉姓名和聯絡方式再分析。</div></div><div><h3 style="font-size:38px;font-weight:900;margin-bottom:46px">一堆照片 → 成果報告</h3><div class="prompt s"><button class="copy">複製</button>把照片資料夾的照片，照檔名日期排好，兩張一列放進 Word 成果表。
+
+每張先寫一句說明草稿，不要寫出學生姓名。
+
+原始照片不要改。</div></div></div></div><div class="foot"><span></span><span><b>19</b> / 41</span></div></section><section class="slide " data-note="校內老師在用的 GitHub skill 就是同一種東西。別人寫的 skill 安裝前要先看內容、確認來源。"><div class="pad"><div class="tag"><i></i>用久了更省力</div><h2 class="title">同一件事講第二次，<span class='g'>就把它變成技能</span></h2><div class="g2 mid" style="align-items:center"><div><div class="prompt "><button class="copy">複製</button>剛才做校慶計畫的方式我很滿意。
+
+請把它做成一個技能（skill），名稱叫「學校實施計畫」：
+・固定用我們學校的格式
+・固定先列待確認清單
+・固定放進「成果」資料夾
+
+做完告訴我，下次要怎麼叫它出來。</div></div><div class="col anim"><div class="card "><h3>技能是什麼</h3><p>一份寫好的工作說明書。下次說一句，它就照著做。</p></div><div class="card "><h3>適合做成技能的</h3><p>實施計畫、家長通知單、會議紀錄、成果報告。</p></div></div></div></div><div class="foot"><span></span><span><b>20</b> / 41</span></div></section><section class="slide hero tl" data-note=""><div class="bgimg" style="background-image:url(assets/img/inspector.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="sec">第三段　Windows 必看</div><div class="htitle" style="font-size:98px">寫 Word<br>要裝<br><span class="g">LibreOffice</span><br>嗎？</div><div class="hline">答案：<b>寫，不用。<br>要它自己檢查版面，要。</b></div></div></div><div class="foot"><span></span><span><b>21</b> / 41</span></div></section><section class="slide " data-note="依據是桌面版內建文件工具（版本 26.1221）的程式註解：LibreOffice is currently bundled only on macOS/Linux。官方說明文件沒有寫到這點，GitHub 上有多位 Windows 使用者回報。以後改版可能會內附。"><div class="pad"><div class="tag"><i></i>第三段　Word 文件</div><h2 class="title">少了它，AI 等於<span class='g'>閉著眼睛排版</span></h2><table class="t mid"><tr><th>步驟</th><th>靠什麼</th><th>Windows 要另外裝嗎</th></tr>
+<tr><td>產生、修改 .docx</td><td>桌面版內建的文件工具</td><td class="yes">不用</td></tr>
+<tr><td>轉成頁面圖，檢查跑版</td><td>LibreOffice</td><td class="nope">要</td></tr>
+<tr><td>Word 轉 PDF、轉 ODT</td><td>LibreOffice（有 Word 也可以手動另存）</td><td class="nope">建議裝</td></tr>
+<tr><td>你自己打開來看</td><td>Microsoft Word</td><td>學校電腦通常已經有</td></tr></table><div class="callout" style="margin-bottom:56px;font-size:36px">Mac 版自帶 LibreOffice，<span class="g">Windows 版沒有</span>。所以網路上的 Mac 教學不會提到這一步。</div></div><div class="src">依據：內建文件工具 render_docx.py（26.1221.11919）程式註解；<a href="https://github.com/openai/codex/issues/51566" target="_blank" rel="noopener">openai/codex #51566</a></div><div class="foot"><span></span><span><b>22</b> / 41</span></div></section><section class="slide " data-note="只裝不設 PATH，工具會回報 soffice.exe was not found on PATH，這是 Windows 使用者最常回報的狀況。我是查程式碼和回報得到的步驟，還沒有在 Windows 機器上實測，上課前要先跑一次。"><div class="pad"><div class="tag"><i></i>第三段　Word 文件</div><h2 class="title">裝 LibreOffice，<span class='g'>第二步最常漏</span></h2><div class="row mid" style="flex:none;align-items:center"><div class="col anim" style="flex:1.5"><div class="card "><h3><span class="no">1</span>下載安裝</h3><p><a href="https://www.libreoffice.org/download/download-libreoffice/" target="_blank" rel="noopener">libreoffice.org</a>，免費，一直按下一步。</p></div><div class="card "><h3><span class="no">2</span>告訴 Windows 它在哪裡（PATH）</h3><p>開始 → 搜尋「<b>環境變數</b>」→ 編輯您的帳戶的環境變數 → <b>Path</b> → 編輯 → 新增，貼上：</p><div class="cmd" style="margin-top:14px">C:\Program Files\LibreOffice\program</div></div><div class="card "><h3><span class="no">3</span>把 ChatGPT 完全關掉再打開</h3><p>右下角圖示也要結束，它才讀得到新設定。</p></div></div><div style="flex:1"><img class="shot" src="assets/shots/libre.jpg"><div class="cap">LibreOffice 官方下載頁</div></div></div></div><div class="foot"><span></span><span><b>23</b> / 41</span></div></section><section class="slide " data-note="如果它說規定只能用內建的 LibreOffice，就回它：Windows 版沒有內建，請用我安裝的這一份。這是已知的說明不一致。"><div class="pad"><div class="tag"><i></i>第三段　Word 文件</div><h2 class="title">裝好了嗎？<span class='g'>貼這段給它自己檢查</span></h2><div class="mid"><div class="prompt "><button class="copy">複製</button>請檢查這台 Windows 電腦能不能做 Word 版面檢查：
+
+1. 確認找不找得到 soffice.exe（LibreOffice）。找不到就告訴我要把哪個路徑加進 PATH，先不要自己改。
+2. 做一份測試用 Word：標題、一段中文、一個 3 欄表格。
+3. 用 LibreOffice 轉成頁面圖，看一遍有沒有跑版。
+4. 最後告訴我：哪一步成功、哪一步失敗、錯誤訊息是什麼。</div></div><div class="callout" style="margin-bottom:50px;font-size:36px">LibreOffice 和 Word 的排版會有小差異，<span class="g">正式送出前用 Word 打開看最後一次</span></div></div><div class="foot"><span></span><span><b>24</b> / 41</span></div></section><section class="slide hero tr" data-note=""><div class="bgimg" style="background-image:url(assets/img/publish.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="sec">第四段　架網站</div><div class="htitle" style="font-size:104px">活動網站<br>不用等<br><span class="g">廠商報價</span></div><div class="hline">一個檔案＋GitHub<br>＝全校家長打得開的網址</div></div></div><div class="foot"><span></span><span><b>25</b> / 41</span></div></section><section class="slide " data-note="純展示的網頁適合；要登入、收資料、收費的不適合放這裡。"><div class="pad"><div class="tag"><i></i>第四段　架網站</div><h2 class="title">整件事<span class='g'>只有三步</span></h2><div class="flow anim mid" style="flex:none"><div class="step"><div class="no">1</div><div class="s" style="margin-top:18px">做網頁</div><div class="d">請 ChatGPT 產生<br>index.html</div></div><div class="arrow">→</div><div class="step"><div class="no">2</div><div class="s" style="margin-top:18px">放上 GitHub</div><div class="d">拖曳上傳<br>就像雲端硬碟</div></div><div class="arrow">→</div><div class="step"><div class="no">3</div><div class="s" style="margin-top:18px">打開 Pages</div><div class="d">按 Save<br>得到網址</div></div></div><div class="g3" style="margin-bottom:70px"><div class="card "><h3>為什麼用 GitHub</h3><p>公開網站免費，不用租主機。</p></div><div class="card "><h3>改壞了救得回來</h3><p>每次修改都留紀錄。</p></div><div class="card "><h3>適合放</h3><p>活動頁、教學遊戲、簡報。你正在看的這份就是。</p></div></div></div><div class="src"><a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages 官方文件</a></div><div class="foot"><span></span><span><b>26</b> / 41</span></div></section><section class="slide " data-note="帳號名稱會出現在網址裡，建議用學校或處室名稱，不要用個人綽號。帳號開好建議設兩步驟驗證。圖中的 octocat.github.io 是官方範例，我們填自己的英文名。"><div class="pad"><div class="tag"><i></i>GitHub 第 1 步</div><h2 class="title">開帳號，<span class='g'>建一個 repository</span></h2><div class="row mid" style="flex:none;align-items:center"><div style="flex:.8"><img class="shot" src="assets/shots/gh_new.png"><div class="cap">右上角「＋」→ New repository</div></div><div style="flex:1.25"><img class="shot" src="assets/shots/gh_name.png"><div class="cap">Repository name：填英文，例如 sports-day-115</div><div style="margin-top:28px"><div class="card "><h3>照這樣選</h3><ul><li><a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a> 註冊，信箱要驗證</li><li>Visibility 選 <b>Public</b>（免費帳號要公開才能用 Pages）</li><li>Add README 打開 → <b>Create repository</b></li></ul></div></div></div></div></div><div class="src">操作圖：GitHub Docs（CC BY 4.0），橘框為原圖標示</div><div class="foot"><span></span><span><b>27</b> / 41</span></div></section><section class="slide " data-note="單檔上限 25 MB、一次最多 100 個檔。官方文件對團隊建議開分支，我們自己一個人用，直接放 main 就好。"><div class="pad"><div class="tag"><i></i>GitHub 第 2 步</div><h2 class="title">把檔案<span class='g'>拖進去</span></h2><div class="col mid" style="flex:none"><img class="shot" src="assets/shots/gh_upload.png" style="width:1500px"><div class="g3 anim"><div class="card "><h3>Add file → Upload files</h3><p>把 index.html 和圖片一起拖進網頁。</p></div><div class="card "><h3>檔名要一模一樣</h3><p>首頁一定叫 <b>index.html</b>，全部小寫。</p></div><div class="card "><h3>按綠色按鈕</h3><p>選 <b>Commit directly to the main branch</b>，再按 Commit changes。</p></div></div></div></div><div class="src">操作圖：GitHub Docs（CC BY 4.0），橘框為原圖標示</div><div class="foot"><span></span><span><b>28</b> / 41</span></div></section><section class="slide " data-note="第一次選之前，main 那格會顯示 None。"><div class="pad"><div class="tag"><i></i>GitHub 第 3 步</div><h2 class="title">打開 Pages，<span class='g'>按 Save</span></h2><div class="col mid anim" style="flex:none;gap:26px"><div style="display:flex;gap:26px;align-items:center"><span class="no">1</span><img class="shot" src="assets/shots/gh_settings.png" style="width:1180px"><p class="lead" style="margin:0"><b>Settings</b></p></div><div style="display:flex;gap:26px;align-items:center"><span class="no">2</span><div class="card" style="padding:26px 36px;width:1180px"><p>左側選單 <b>Pages</b> → Source 選 <b>Deploy from a branch</b></p></div></div><div style="display:flex;gap:26px;align-items:center"><span class="no">3</span><img class="shot" src="assets/shots/gh_folder.png" style="width:1180px"><p class="lead" style="margin:0">選 <b>main</b><br>選 <b>/ (root)</b><br>按 <b>Save</b></p></div></div></div><div class="src">操作圖：GitHub Docs（CC BY 4.0），橘框為原圖標示</div><div class="foot"><span></span><span><b>29</b> / 41</span></div></section><section class="slide " data-note="這個校慶網站就放在這份簡報同一個 GitHub 上，可以用手機現場打開。"><div class="pad"><div class="tag"><i></i>GitHub 完成</div><h2 class="title">等幾分鐘，<span class='g'>網址就活了</span></h2><div class="row mid" style="flex:none;align-items:center"><div class="col anim" style="flex:1.2"><div class="cmd" style="font-size:36px;padding:30px 36px">https://<b>帳號</b>.github.io/<b>repository名稱</b>/</div><div class="card "><h3>最多等 10 分鐘</h3><p>出現 404 先別急著重做，過幾分鐘再重新整理。</p></div><div class="card "><h3>要改內容</h3><p>同名檔案再上傳一次，就會蓋過去。</p></div><a class="dl" style="align-self:flex-start" href="demo/" target="_blank">打開剛才的校慶網站 ↗</a></div><div class="phone" style="width:340px"><img src="assets/shots/demo_site.jpg"></div></div></div><div class="src"><a href="https://docs.github.com/en/pages/quickstart" target="_blank" rel="noopener">GitHub Pages quickstart</a></div><div class="foot"><span></span><span><b>30</b> / 41</span></div></section><section class="slide " data-note="密碼與驗證碼都在瀏覽器裡輸入，不要貼進對話框。"><div class="pad"><div class="tag"><i></i>進階</div><h2 class="title">熟了以後，<span class='g'>連上傳都請它做</span></h2><div class="g2 mid" style="align-items:center"><div class="col anim"><div class="card "><h3>先裝兩個工具（只做一次）</h3><div class="cmd">winget install --id Git.Git</div><div class="cmd" style="margin:14px 0">winget install --id GitHub.cli</div><div class="cmd">gh auth login</div><p style="margin-top:18px">在「終端機」一行一行貼。最後一行會開瀏覽器，請你登入。</p></div><div class="card "><h3>不想碰 GitHub？</h3><p>Plus 以上可用 ChatGPT 內建的 <b>Sites</b> 發布。免費版和 Go 沒有。</p></div></div><div><div class="prompt "><button class="copy">複製</button>把「成果」裡的 index.html 發布成 GitHub Pages 網站。
+
+1. 先檢查內容有沒有學生姓名、電話、信箱、內部資料，列給我看。
+2. 我說可以之後，再建立公開 repository「sports-day-115」並上傳。
+3. 打開 Pages，用 main 分支。
+4. 等網址真的打得開，再把網址給我。</div></div></div></div><div class="src"><a href="https://help.openai.com/en/articles/20001339" target="_blank" rel="noopener">Sites 方案說明</a></div><div class="foot"><span></span><span><b>31</b> / 41</span></div></section><section class="slide " data-note="Public repository 不只網站看得到，所有檔案和歷史版本都看得到。放之前問自己：這份東西能不能貼在校門口？"><div class="pad statement anim"><div class="q">放上 GitHub<br>＝<span class="g">貼在校門口</span></div><div class="sub">學生姓名與照片、電話、成績、輔導紀錄、內部公文，一律不放。<br>刪掉也來不及：修改紀錄看得到舊版，別人也可能已經存走。</div></div><div class="foot"><span></span><span><b>32</b> / 41</span></div></section><section class="slide hero tl" data-note="官方的比喻是 USB-C：Think of MCP like a USB-C port for AI applications。"><div class="bgimg" style="background-image:url(assets/img/plug.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="sec">第五段　MCP</div><div class="htitle" style="font-size:104px">MCP 是<br>AI 的<br><span class="g">萬用插座</span></div><div class="hline">以前每種系統都要各接各的線。<br>現在講好用同一種插頭。</div></div></div><div class="foot"><span></span><span><b>33</b> / 41</span></div></section><section class="slide " data-note="實際做得到哪些，看每個外掛開放的功能。"><div class="pad"><div class="tag"><i></i>第五段　MCP</div><h2 class="title">插上去之後，<span class='g'>交辦可以跨系統</span></h2><table class="t mid"><tr><th>你想說的話</th><th>沒有接</th><th>接上之後</th></tr>
+<tr><td>「下週哪幾天可以開籌備會？」</td><td>你把行事曆打給它</td><td class="yes">它自己看行事曆</td></tr>
+<tr><td>「找出家長會寄來的回覆」</td><td>你開信箱複製貼上</td><td class="yes">它自己搜尋信箱</td></tr>
+<tr><td>「把成果放到共用雲端」</td><td>你下載再上傳</td><td class="yes">它直接讀寫雲端</td></tr>
+<tr><td>「查一下官方文件怎麼說」</td><td>它憑印象回答</td><td class="yes">它查文件再回答</td></tr></table><div class="callout" style="margin-bottom:60px">資料夾讓它看見<span class="g">你的電腦</span>，MCP 讓它碰到<span class="g">外面的系統</span></div></div><div class="src"><a href="https://modelcontextprotocol.io/docs/getting-started/intro" target="_blank" rel="noopener">modelcontextprotocol.io</a></div><div class="foot"><span></span><span><b>34</b> / 41</span></div></section><section class="slide " data-note="學校的 Google 帳號可能被管理者擋住外掛授權，先用個人帳號或問資訊組。"><div class="pad"><div class="tag"><i></i>第五段　MCP</div><h2 class="title">兩種接法，<span class='g'>先用簡單的</span></h2><div class="g2 mid anim"><div class="card "><h3>入門：外掛程式</h3><ul><li>左側打開「<b>外掛程式</b>」</li><li>搜尋，例如 Gmail、Google Drive</li><li>按「＋」安裝，照提示登入</li><li>開<b>新對話</b>，輸入 <b>@</b> 選它</li></ul><p style="margin-top:20px;color:var(--muted)">不用懂 MCP，它在背後幫你接好。</p></div><div class="card "><h3>進階：自己加 MCP 伺服器</h3><ul><li><b>設定</b> → <b>MCP 伺服器</b></li><li><b>新增伺服器</b>，取名字</li><li>選 <b>Streamable HTTP</b>，貼網址</li><li>儲存 → <b>重新啟動</b></li><li>對話框輸入 <b>/mcp</b> 看有沒有接上</li></ul><p style="margin-top:20px;color:var(--muted)">STDIO 是在你電腦上跑的程式，先不用碰。</p></div></div></div><div class="src"><a href="https://learn.chatgpt.com/zh-Hant/docs/extend/mcp" target="_blank" rel="noopener">官方說明：MCP</a>｜<a href="https://learn.chatgpt.com/zh-Hant/docs/plugins" target="_blank" rel="noopener">外掛程式</a></div><div class="foot"><span></span><span><b>35</b> / 41</span></div></section><section class="slide " data-note="看重點：它會先出現呼叫工具的畫面，再回答，而且附得出網址。"><div class="pad"><div class="tag"><i></i>動手做 2</div><h2 class="title">第一個 MCP：<span class='g'>只能查，不能改</span></h2><div class="g2 mid" style="align-items:center"><div class="col anim"><div class="card "><h3>新增伺服器時填</h3><p style="margin-bottom:12px">名稱</p><div class="cmd">openaiDocs</div><p style="margin:18px 0 12px">類型：Streamable HTTP，網址</p><div class="cmd">https://developers.openai.com/mcp</div></div><div class="card "><h3>這是什麼</h3><p>OpenAI 官方的文件查詢，不會碰到你的資料，適合練習。</p></div></div><div><div class="prompt "><button class="copy">複製</button>用 openaiDocs 查官方文件，回答我：
+
+ChatGPT 桌面版在 Windows 上，「要求核准」和「代我核准」差在哪裡？
+
+用國小主任聽得懂的話說，並附上你查到的頁面網址。</div></div></div></div><div class="src">2026-12-24 測試，端點可正常連線</div><div class="foot"><span></span><span><b>36</b> / 41</span></div></section><section class="slide " data-note="信件或網頁裡可能藏著寫給 AI 的指令，叫它把資料寄出去。所以對外動作一定要自己確認。"><div class="pad"><div class="tag"><i></i>第五段　MCP</div><h2 class="title">插上之前，<span class='g'>先問三句</span></h2><div class="g3 mid anim"><div class="card "><h3>誰做的？</h3><p>官方或你認識的單位才裝。來路不明的 MCP，等於把鑰匙給陌生人。</p></div><div class="card "><h3>能做什麼？</h3><p>只能讀，還是可以寄信、刪檔？能只開讀取就只開讀取。</p></div><div class="card "><h3>用完了嗎？</h3><p>不用就移除。接得越多，出事時牽連越廣。</p></div></div><div class="callout" style="margin-bottom:60px">寄信、刪除、發布，<span class="g">永遠留給自己按</span></div></div><div class="foot"><span></span><span><b>37</b> / 41</span></div></section><section class="slide " data-note="關掉訓練、選要求核准，都不等於可以放個資。檔案內容仍然會送到 OpenAI 的伺服器處理。"><div class="pad"><div class="tag"><i></i>學校專用底線</div><h2 class="title">這些資料，<span class='g'>不要進資料夾</span></h2><div class="g2 mid anim"><div class="card now"><h3><span class="ico">✕</span>不放</h3><ul><li>學生姓名、身分證字號、電話、住址</li><li>輔導、特教、健康、家庭狀況紀錄</li><li>個人成績、獎懲</li><li>密碼、金鑰、憑證</li><li>密件與未公開的公文</li></ul></div><div class="card want"><h3><span class="ico">→</span>改成這樣</h3><ul><li>姓名換成代號，對照表留在自己電腦的別處</li><li>只給統計數字，不給逐筆名單</li><li>先用假資料把流程跑通</li><li>一次只開一個案子的資料夾</li><li>不確定，先問資訊組長</li></ul></div></div></div><div class="foot"><span></span><span><b>38</b> / 41</span></div></section><section class="slide " data-note=""><div class="pad"><div class="tag"><i></i>卡住的時候</div><h2 class="title">四個<span class='g'>最常遇到</span>的狀況</h2><table class="t mid"><tr><th>狀況</th><th>先做這件事</th></tr>
+<tr><td>它說看不到檔案</td><td>確認專案有接資料夾，檔案有先存檔、關閉</td></tr>
+<tr><td>soffice.exe was not found on PATH</td><td>回第三段補 PATH，再把 ChatGPT 完全關掉重開</td></tr>
+<tr><td>網站 404</td><td>檔名是不是 index.html、Pages 有沒有按 Save、等 10 分鐘</td></tr>
+<tr><td>做出來不對</td><td>不要重來。告訴它哪一頁、哪裡錯、要改成什麼</td></tr></table><div class="callout" style="margin-bottom:60px">萬用解法：<span class="g">把錯誤畫面截圖貼給它，問「怎麼修？」</span></div></div><div class="foot"><span></span><span><b>39</b> / 41</span></div></section><section class="slide " data-note="請兩位現在就寫下第 1 週要做哪一份。"><div class="pad"><div class="tag"><i></i>帶回去</div><h2 class="title">接下來三週，<span class='g'>一週一件</span></h2><div class="flow anim mid" style="flex:none"><div class="step"><div class="d">第 1 週</div><div class="s">一份計畫</div><div class="d">挑一份要改版的計畫，<br>用副本做一次</div></div><div class="arrow">→</div><div class="step"><div class="d">第 2 週</div><div class="s">一個網站</div><div class="d">挑一場活動，<br>放上 GitHub</div></div><div class="arrow">→</div><div class="step"><div class="d">第 3 週</div><div class="s">一個技能</div><div class="d">把最常做的事，<br>變成一句話</div></div></div></div><div class="foot"><span></span><span><b>40</b> / 41</span></div></section><section class="slide hero tl" data-note="回到開場問的那件最花時間的事，請主任說說打算怎麼交辦。"><div class="bgimg" style="background-image:url(assets/img/closing.jpg)"></div><div class="veil"></div><div class="pad"><div class="box anim"><div class="htitle" style="font-size:112px">把時間<br>還給<br><span class="g">學校裡的人</span></div><div class="hline">計畫有人起草，表格有人整理。<br>走進教室、陪孩子說話，<br>只有你做得到。</div></div></div><div class="foot"><span></span><span><b>41</b> / 41</span></div></section></div><div id="bar"></div><div id="hint">← → 換頁　F 全螢幕　N 講稿</div><script>
+const S=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),bar=document.getElementById('bar');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('prev',j<i)});
+  bar.style.width=((i+1)/S.length*100)+'%';document.dispatchEvent(new CustomEvent('slidechange',{detail:S[i]}));history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))go(i+1);
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);
+addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(i+(d<0?1:-1));x0=null});
+addEventListener('click',e=>{if(e.target.closest('a,button,.prompt,.cmd,#notes')||getSelection().toString())return;go(i+(e.clientX>innerWidth/2?1:-1))});
+fit();go(i);
+</script>
+<div id="notes"></div><script>
+const N=document.getElementById('notes'),nn=()=>N.textContent=S[i].dataset.note||'（這頁沒有講稿）';
+document.addEventListener('slidechange',nn);nn();
+addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')N.classList.toggle('on')});
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.parentElement.cloneNode(true);t.querySelector('.copy').remove();
+navigator.clipboard.writeText(t.textContent.trim()).then(()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製',1500)})});
+</script><script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/net.js"></script>
+</body>
+</html>
