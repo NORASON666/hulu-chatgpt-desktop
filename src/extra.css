@@ -40,3 +40,6 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bor
 .step .no{color:#fff;font-size:34px;letter-spacing:0}
 .card a{color:var(--blue)}
 .prompt.s{font-size:27px;line-height:1.5}
+.who{display:inline-flex;align-items:center;gap:26px;margin-top:44px;background:#fff;border-radius:999px;box-shadow:var(--shadow);padding:16px 48px 16px 16px}
+.who img{width:128px;height:128px;border-radius:50%;object-fit:cover;object-position:50% 18%}
+.who b{font-size:42px;font-weight:900;display:block;line-height:1.25}.who span{font-size:26px;font-weight:600;color:var(--muted);line-height:1.45;display:block}

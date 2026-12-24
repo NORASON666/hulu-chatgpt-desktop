@@ -16,7 +16,7 @@ DEMO=open(__file__.replace("src/content.py","demo/prompt.txt"),encoding="utf-8")
 GHSRC="操作圖：GitHub Docs（CC BY 4.0），橘框為原圖標示"
 
 # ── 開場 ──
-hero("cover","tl",'<div class="tag"><i></i>葫蘆國小　兩位主任專場</div><div class="htitle" style="font-size:138px;margin-top:36px">別再<br><span class="g">複製貼上了</span></div><div class="hline">ChatGPT 桌面版 × 學校行政</div><div style="margin-top:36px"><span class="pill">寫計畫</span><span class="pill">做行政</span><span class="pill">架網站</span></div>',
+hero("cover","tl",'<div class="tag"><i></i>葫蘆國小　兩位主任專場</div><div class="htitle" style="font-size:138px;margin-top:36px">別再<br><span class="g">複製貼上了</span></div><div class="hline">ChatGPT 桌面版 × 學校行政</div><div style="margin-top:36px"><span class="pill">寫計畫</span><span class="pill">做行政</span><span class="pill">架網站</span></div><div class="who"><img src="assets/shots/nora_photo.jpg" alt="周凡淇"><div><b>周凡淇</b><span>臺北市數位學習中心　系統開發組組長</span><span>nora@hhups.tp.edu.tw</span></div></div>',
 "開場先問：上一次用 ChatGPT，複製貼上了幾次？")
 hero("mountain","tr",'<div class="htitle" style="font-size:88px">辦一場校慶<br>你要<span class="g">打開幾個檔案？</span></div><div class="hline">去年的計畫、會議紀錄、<br>群組訊息、經費概算……<br><em>最累的是在檔案之間搬來搬去</em></div>',"讓兩位主任各講一件最近最花時間的行政工作，等一下就拿來做。")
 page("示範","4 個檔案，<span class='g'>只交代了這段話</span>",f'<div class="mid">{prompt(DEMO,"s")}</div>',"這段話逐字就是實際跑的內容。校名、資料都是虛構的「範例國小」。")
